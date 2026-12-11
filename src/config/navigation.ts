@@ -17,4 +17,8 @@ export const navigation = [
     label: "Pricing",
     href: "/pricing",
   },
+  {
+    label: "Free Tools",
+    href: "/tools",
+  }
 ] as const satisfies readonly NavigationItem[];

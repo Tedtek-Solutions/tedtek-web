@@ -3,7 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { IntroductoryOffer } from "@/types/offer";
-
+import { canStartPreview } from "@/features/onboarding/lib/preview-availability";
 interface OfferCardProps {
   offer: IntroductoryOffer;
   showDetailsLink?: boolean;
@@ -98,6 +98,20 @@ export function OfferCard({
           </Link>
         )}
 
+        {!showDetailsLink && canStartPreview(offer.slug) && (
+          <Link
+            href={`/get-started?package=${offer.slug}`}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Start website setup
+
+            <ArrowRight
+              className="size-4"
+              aria-hidden="true"
+            />
+          </Link>
+        )}
+        
         {offer.status === "coming-soon" && (
           <p className="mt-3 text-center text-xs text-muted-foreground">
             Coming soon — not yet available to order
