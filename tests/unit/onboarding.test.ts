@@ -69,7 +69,7 @@ describe("Onboarding workflow", () => {
     store.getState().continueFromPackage();
     store.getState().saveBusiness(validBusiness);
 
-    expect(store.getState().step).toBe("review");
+    expect(store.getState().step).toBe("services");
 
     expect(store.getState().draft.business)
       .toEqual(validBusiness);

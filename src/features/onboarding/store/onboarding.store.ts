@@ -5,7 +5,16 @@ import {
   type PilotOfferSlug,
 } from "../lib/preview-availability";
 
+import { getPreviousStep } from "../lib/onboarding-steps";
+
 import { businessSchema } from "../schemas/business.schema";
+import { servicesSchema } from "../schemas/services.schema";
+import { contactSchema } from "../schemas/contact.schema";
+
+import {
+  brandingSchema,
+  defaultBranding,
+} from "../schemas/branding.schema";
 
 import type {
   OnboardingDraft,
@@ -24,6 +33,25 @@ function createInitialDraft(
       location: "",
       description: "",
     },
+
+    services: {
+      services: [
+        {
+          name: "",
+          description: "",
+        },
+      ],
+    },
+
+    contact: {
+      email: "",
+      phone: "",
+      whatsapp: "",
+    },
+
+    branding: {
+      ...defaultBranding,
+    },
   };
 }
 
@@ -40,7 +68,12 @@ export function createOnboardingStore(
     draft: createInitialDraft(selectedOffer),
 
     selectOffer: (offerSlug) => {
-      if (!canStartPreview(offerSlug)) return;
+      if (
+        get().step !== "package" ||
+        !canStartPreview(offerSlug)
+      ) {
+        return;
+      }
 
       set((state) => ({
         draft: {
@@ -51,30 +84,27 @@ export function createOnboardingStore(
     },
 
     continueFromPackage: () => {
-      const { draft } = get();
+      const { draft, step } = get();
 
-      if (!canStartPreview(draft.offerSlug)) return;
+      if (
+        step !== "package" ||
+        !canStartPreview(draft.offerSlug)
+      ) {
+        return;
+      }
 
       set({ step: "business" });
     },
 
     saveBusiness: (business) => {
-      const { draft, step } = get();
-
-      if (
-        step !== "business" ||
-        !canStartPreview(draft.offerSlug)
-      ) {
-        return;
-      }
+      if (get().step !== "business") return;
 
       const result = businessSchema.safeParse(business);
 
       if (!result.success) return;
 
       set((state) => ({
-        step: "review",
-
+        step: "services",
         draft: {
           ...state.draft,
           business: result.data,
@@ -82,14 +112,58 @@ export function createOnboardingStore(
       }));
     },
 
-    goBack: () => {
-      const { step } = get();
+    saveServices: (services) => {
+      if (get().step !== "services") return;
 
-      if (step === "review") {
-        set({ step: "business" });
-      } else if (step === "business") {
-        set({ step: "package" });
-      }
+      const result = servicesSchema.safeParse(services);
+
+      if (!result.success) return;
+
+      set((state) => ({
+        step: "contact",
+        draft: {
+          ...state.draft,
+          services: result.data,
+        },
+      }));
+    },
+
+    saveContact: (contact) => {
+      if (get().step !== "contact") return;
+
+      const result = contactSchema.safeParse(contact);
+
+      if (!result.success) return;
+
+      set((state) => ({
+        step: "branding",
+        draft: {
+          ...state.draft,
+          contact: result.data,
+        },
+      }));
+    },
+
+    saveBranding: (branding) => {
+      if (get().step !== "branding") return;
+
+      const result = brandingSchema.safeParse(branding);
+
+      if (!result.success) return;
+
+      set((state) => ({
+        step: "review",
+        draft: {
+          ...state.draft,
+          branding: result.data,
+        },
+      }));
+    },
+
+    goBack: () => {
+      set((state) => ({
+        step: getPreviousStep(state.step),
+      }));
     },
 
     reset: () => {

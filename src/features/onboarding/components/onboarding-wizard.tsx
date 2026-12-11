@@ -8,6 +8,9 @@ import { canStartPreview } from "../lib/preview-availability";
 import { OnboardingProgress } from "./onboarding-progress";
 import { PackageStep } from "./steps/package-step";
 import { BusinessStep } from "./steps/business-step";
+import { ServicesStep } from "./steps/services-step";
+import { ContactStep } from "./steps/contact-step";
+import { BrandingStep } from "./steps/branding-step";
 import { ReviewStep } from "./steps/review-step";
 
 interface OnboardingWizardProps {
@@ -23,6 +26,9 @@ export function OnboardingWizard({
     selectOffer,
     continueFromPackage,
     saveBusiness,
+    saveServices,
+    saveContact,
+    saveBranding,
     goBack,
     reset,
   } = useOnboarding(initialOffer);
@@ -66,10 +72,38 @@ export function OnboardingWizard({
           />
         )}
 
+        {step === "services" && (
+          <ServicesStep
+            services={draft.services}
+            onContinue={saveServices}
+            onBack={goBack}
+          />
+        )}
+
+        {step === "contact" && (
+          <ContactStep
+            contact={draft.contact}
+            onContinue={saveContact}
+            onBack={goBack}
+          />
+        )}
+
+        {step === "branding" && (
+          <BrandingStep
+            branding={draft.branding}
+            businessName={draft.business.name}
+            onContinue={saveBranding}
+            onBack={goBack}
+          />
+        )}
+
         {step === "review" &&
           (selectedOffer ? (
             <ReviewStep
               business={draft.business}
+              services={draft.services}
+              contact={draft.contact}
+              branding={draft.branding}
               offer={selectedOffer}
               onBack={goBack}
             />

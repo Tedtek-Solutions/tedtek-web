@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
-
 import { cn } from "@/lib/utils";
+import { onboardingSteps } from "../lib/onboarding-steps";
 
 import type { OnboardingStep } from "../types";
 
@@ -8,19 +8,10 @@ interface OnboardingProgressProps {
   currentStep: OnboardingStep;
 }
 
-const steps: readonly {
-  id: OnboardingStep;
-  label: string;
-}[] = [
-  { id: "package", label: "Package" },
-  { id: "business", label: "Business" },
-  { id: "review", label: "Review" },
-];
-
 export function OnboardingProgress({
   currentStep,
 }: OnboardingProgressProps) {
-  const currentIndex = steps.findIndex(
+  const currentIndex = onboardingSteps.findIndex(
     (step) => step.id === currentStep,
   );
 
@@ -29,7 +20,7 @@ export function OnboardingProgress({
       aria-label="Onboarding progress"
       className="flex items-start justify-between"
     >
-      {steps.map((step, index) => {
+      {onboardingSteps.map((step, index) => {
         const completed = index < currentIndex;
         const active = index === currentIndex;
 
@@ -71,7 +62,7 @@ export function OnboardingProgress({
 
             <span
               className={cn(
-                "mt-3 text-sm font-medium",
+                "mt-3 text-xs font-medium",
                 active
                   ? "text-primary"
                   : "text-muted-foreground",
