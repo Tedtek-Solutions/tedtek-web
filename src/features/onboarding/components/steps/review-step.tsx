@@ -1,10 +1,27 @@
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 import type { IntroductoryOffer } from "@/types/offer";
-import type { BusinessInformation } from "../../schemas/business.schema";
-import type { ServicesInformation } from "../../schemas/services.schema";
-import type { ContactInformation } from "../../schemas/contact.schema";
-import type { BrandingInformation } from "../../schemas/branding.schema";
+
+import type {
+  BusinessInformation,
+} from "../../schemas/business.schema";
+
+import type {
+  ServicesInformation,
+} from "../../schemas/services.schema";
+
+import type {
+  ContactInformation,
+} from "../../schemas/contact.schema";
+
+import type {
+  BrandingInformation,
+} from "../../schemas/branding.schema";
+
+import {
+  WebsitePreviewPanel,
+} from "../website-preview-panel";
+
 interface ReviewStepProps {
   business: BusinessInformation;
   services: ServicesInformation;
@@ -23,10 +40,48 @@ export function ReviewStep({
   onBack,
 }: ReviewStepProps) {
   const fields = [
-    { label: "Business name", value: business.name },
-    { label: "Industry", value: business.industry },
-    { label: "Location", value: business.location },
-    { label: "Description", value: business.description },
+    {
+      label: "Business name",
+      value: business.name,
+    },
+    {
+      label: "Industry",
+      value: business.industry,
+    },
+    {
+      label: "Location",
+      value: business.location,
+    },
+    {
+      label: "Description",
+      value: business.description,
+    },
+  ];
+
+  const contactFields = [
+    {
+      label: "Email",
+      value: contact.email,
+    },
+    {
+      label: "Phone",
+      value: contact.phone,
+    },
+    {
+      label: "WhatsApp",
+      value: contact.whatsapp,
+    },
+  ];
+
+  const brandColors = [
+    {
+      label: "Primary colour",
+      value: branding.primaryColor,
+    },
+    {
+      label: "Secondary colour",
+      value: branding.secondaryColor,
+    },
   ];
 
   return (
@@ -40,7 +95,8 @@ export function ReviewStep({
       </h1>
 
       <p className="mt-3 text-muted-foreground">
-        Make sure your information is correct.
+        Confirm your information and generate your
+        personalized website.
       </p>
 
       <div className="mt-8 rounded-xl border p-6">
@@ -102,11 +158,7 @@ export function ReviewStep({
         </h2>
 
         <dl className="mt-4 space-y-4">
-          {[
-            { label: "Email", value: contact.email },
-            { label: "Phone", value: contact.phone },
-            { label: "WhatsApp", value: contact.whatsapp },
-          ].map((field) => (
+          {contactFields.map((field) => (
             <div key={field.label}>
               <dt className="text-sm text-muted-foreground">
                 {field.label}
@@ -125,24 +177,17 @@ export function ReviewStep({
           Brand identity
         </h2>
 
-        <div className="mt-4 grid grid-cols-2 gap-4">
-          {[
-            {
-              label: "Primary colour",
-              value: branding.primaryColor,
-            },
-            {
-              label: "Secondary colour",
-              value: branding.secondaryColor,
-            },
-          ].map((color) => (
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {brandColors.map((color) => (
             <div
               key={color.label}
               className="rounded-lg border p-4"
             >
               <div
                 className="h-16 rounded-md border"
-                style={{ backgroundColor: color.value }}
+                style={{
+                  backgroundColor: color.value,
+                }}
               />
 
               <p className="mt-3 text-sm font-medium">
@@ -157,26 +202,25 @@ export function ReviewStep({
         </div>
       </div>
 
-      <div className="mt-6 rounded-xl border border-primary/20 bg-primary/5 p-5">
-        <h2 className="font-semibold">
-          Your business information is ready
-        </h2>
-
-        <p className="mt-2 text-sm text-muted-foreground">
-          Website generation is not yet available.
-          No order has been placed and no payment has
-          been collected.
-        </p>
-      </div>
-
       <button
         type="button"
         onClick={onBack}
-        className="mt-8 inline-flex items-center gap-2 rounded-lg border px-5 py-3 font-medium"
+        className="mt-6 inline-flex items-center gap-2 rounded-lg border px-5 py-3 font-medium"
       >
-        <ArrowLeft className="size-4" aria-hidden="true" />
+        <ArrowLeft
+          className="size-4"
+          aria-hidden="true"
+        />
         Edit brand identity
       </button>
+
+      <WebsitePreviewPanel
+        business={business}
+        services={services}
+        contact={contact}
+        branding={branding}
+        offerSlug={offer.slug}
+      />
     </div>
   );
 }
