@@ -8,10 +8,25 @@ import {
 
 import type { OnboardingDraft } from "../types";
 
-import { useWebsitePreview } from "../hooks/use-website-preview";
+import {
+  useWebsitePreview,
+} from "../hooks/use-website-preview";
 
-import { TemplateSelector } from "./template-selector";
-import { WebsitePreview } from "./website-preview";
+import {
+  useSaveWebsite,
+} from "@/features/website-drafts/hooks/use-save-website";
+
+import {
+  SaveWebsitePanel,
+} from "@/features/website-drafts/components/save-website-panel";
+
+import {
+  TemplateSelector,
+} from "./template-selector";
+
+import {
+  WebsitePreview,
+} from "./website-preview";
 
 type WebsitePreviewPanelProps = Pick<
   OnboardingDraft,
@@ -26,11 +41,38 @@ export function WebsitePreviewPanel(
   const {
     selectedTemplate,
     preview,
+    generatedRequest,
     isGenerating,
     error,
     selectTemplate,
     generate,
   } = useWebsitePreview(props);
+
+  const saveWebsite =
+    useSaveWebsite(generatedRequest);
+
+  const isPreviewLocked =
+    saveWebsite.isSaving ||
+    saveWebsite.isAuthenticating ||
+    saveWebsite.isSaved;
+
+  function handleSelectTemplate(
+    template: Parameters<typeof selectTemplate>[0],
+  ) {
+    if (isPreviewLocked) return;
+
+    saveWebsite.resetSaveState();
+
+    selectTemplate(template);
+  }
+
+  function handleGenerate() {
+    if (isPreviewLocked) return;
+
+    saveWebsite.resetSaveState();
+
+    void generate();
+  }
 
   return (
     <div
@@ -39,42 +81,53 @@ export function WebsitePreviewPanel(
     >
       <TemplateSelector
         selectedTemplate={selectedTemplate}
-        onSelect={selectTemplate}
-        disabled={isGenerating}
+        onSelect={handleSelectTemplate}
+        disabled={
+          isGenerating || isPreviewLocked
+        }
       />
 
-      <button
-        type="button"
-        disabled={!selectedTemplate || isGenerating}
-        onClick={() => void generate()}
-        className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-4 font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isGenerating ? (
-          <>
-            <Loader2
-              className="size-5 animate-spin"
-              aria-hidden="true"
-            />
-            Generating your website...
-          </>
-        ) : preview ? (
-          <>
-            <RefreshCw
-              className="size-5"
-              aria-hidden="true"
-            />
-            Regenerate website
-          </>
-        ) : (
-          <>
-            <Sparkles
-              className="size-5"
-              aria-hidden="true"
-            />
-            Generate My Website
-          </>
-        )}
-      </button>
+      {!saveWebsite.isSaved && (
+        <button
+          type="button"
+          disabled={
+            !selectedTemplate ||
+            isGenerating ||
+            isPreviewLocked
+          }
+          onClick={handleGenerate}
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-6 py-4 font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isGenerating ? (
+            <>
+              <Loader2
+                className="size-5 animate-spin"
+                aria-hidden="true"
+              />
+
+              Generating your website...
+            </>
+          ) : preview ? (
+            <>
+              <RefreshCw
+                className="size-5"
+                aria-hidden="true"
+              />
+
+              Regenerate website
+            </>
+          ) : (
+            <>
+              <Sparkles
+                className="size-5"
+                aria-hidden="true"
+              />
+
+              Generate My Website
+            </>
+          )}
+        </button>
+      )}
 
       {error && (
         <div
@@ -125,12 +178,22 @@ export function WebsitePreviewPanel(
         </div>
       )}
 
-      {preview && !isGenerating && (
-        <WebsitePreview
-          preview={preview}
-          businessName={props.business.name}
-        />
-      )}
+      {preview &&
+        generatedRequest &&
+        !isGenerating && (
+          <>
+            <WebsitePreview
+              preview={preview}
+              businessName={
+                generatedRequest.business.name
+              }
+            />
+
+            <SaveWebsitePanel
+              {...saveWebsite}
+            />
+          </>
+        )}
 
       <p className="mt-5 text-center text-xs text-muted-foreground">
         Preview generation is free. No payment

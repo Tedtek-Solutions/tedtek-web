@@ -5,10 +5,13 @@ import { useEffect, useRef, useState } from "react";
 import {
   previewRequestSchema,
   type PreviewData,
+  type PreviewRequest,
   type PreviewTemplate,
 } from "@/api/website-factory/preview.contract";
 
-import { generateWebsitePreview } from "@/api/website-factory/preview.api";
+import {
+  generateWebsitePreview,
+} from "@/api/website-factory/preview.api";
 
 import type { OnboardingDraft } from "../types";
 
@@ -19,12 +22,19 @@ type PreviewInput = Pick<
   offerSlug: string;
 };
 
-export function useWebsitePreview(input: PreviewInput) {
+interface GeneratedWebsite {
+  preview: PreviewData;
+  request: PreviewRequest;
+}
+
+export function useWebsitePreview(
+  input: PreviewInput,
+) {
   const [selectedTemplate, setSelectedTemplate] =
     useState<PreviewTemplate | null>(null);
 
-  const [preview, setPreview] =
-    useState<PreviewData | null>(null);
+  const [generatedWebsite, setGeneratedWebsite] =
+    useState<GeneratedWebsite | null>(null);
 
   const [isGenerating, setIsGenerating] =
     useState(false);
@@ -41,11 +51,13 @@ export function useWebsitePreview(input: PreviewInput) {
     };
   }, []);
 
-  function selectTemplate(template: PreviewTemplate) {
+  function selectTemplate(
+    template: PreviewTemplate,
+  ) {
     if (controllerRef.current) return;
 
     setSelectedTemplate(template);
-    setPreview(null);
+    setGeneratedWebsite(null);
     setError(null);
   }
 
@@ -59,10 +71,15 @@ export function useWebsitePreview(input: PreviewInput) {
 
     const result = previewRequestSchema.safeParse({
       template: selectedTemplate,
+
       offerSlug: input.offerSlug,
+
       business: input.business,
+
       contact: input.contact,
+
       branding: input.branding,
+
       services: input.services.services,
     });
 
@@ -80,7 +97,7 @@ export function useWebsitePreview(input: PreviewInput) {
 
     setIsGenerating(true);
     setError(null);
-    setPreview(null);
+    setGeneratedWebsite(null);
 
     try {
       const data = await generateWebsitePreview(
@@ -89,7 +106,11 @@ export function useWebsitePreview(input: PreviewInput) {
       );
 
       if (!controller.signal.aborted) {
-        setPreview(data);
+        setGeneratedWebsite({
+          preview: data,
+
+          request: result.data,
+        });
       }
     } catch (error: unknown) {
       if (controller.signal.aborted) return;
@@ -112,7 +133,13 @@ export function useWebsitePreview(input: PreviewInput) {
 
   return {
     selectedTemplate,
-    preview,
+
+    preview:
+      generatedWebsite?.preview ?? null,
+
+    generatedRequest:
+      generatedWebsite?.request ?? null,
+
     isGenerating,
     error,
     selectTemplate,
