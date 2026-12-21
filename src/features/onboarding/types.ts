@@ -20,23 +20,33 @@ export interface OnboardingDraft {
   branding: BrandingInformation;
 }
 
+export interface EditableOnboardingDraft
+  extends OnboardingDraft {
+  offerSlug: PilotOfferSlug;
+}
+
+export interface OnboardingEditInitialization {
+  mode: "edit";
+  draft: EditableOnboardingDraft;
+}
+
+export type OnboardingInitialization =
+  | string
+  | null
+  | OnboardingEditInitialization;
+
 export interface OnboardingState {
   step: OnboardingStep;
   draft: OnboardingDraft;
 
   selectOffer: (slug: PilotOfferSlug) => void;
-
   continueFromPackage: () => void;
 
   saveBusiness: (business: BusinessInformation) => void;
-
   saveServices: (services: ServicesInformation) => void;
-
   saveContact: (contact: ContactInformation) => void;
-
   saveBranding: (branding: BrandingInformation) => void;
 
   goBack: () => void;
-
   reset: () => void;
 }
