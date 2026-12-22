@@ -8,6 +8,7 @@ import {
 import {
   saveWebsiteDraftSchema,
   websiteDraftResponseSchema,
+  websiteDraftDeleteResponseSchema,
 } from "@/api/website-drafts/website-draft.contract";
 
 import {
@@ -136,9 +137,7 @@ export async function handleUpdateWebsiteDraft(
       context.path,
       {
         method: "PUT",
-
         token: context.token,
-
         body: payload.data,
       },
     );
@@ -147,6 +146,52 @@ export async function handleUpdateWebsiteDraft(
       backendResponse,
       context.id,
     );
+  } catch (error: unknown) {
+    return authErrorResponse(error);
+  }
+}
+
+export async function handleDeleteWebsiteDraft(
+  request: NextRequest,
+  id: string,
+) {
+  try {
+    assertTrustedOrigin(request);
+
+    const context =
+      getRequestContext(request, id);
+
+    if (request.body !== null) {
+      throw new AuthRouteError(
+        400,
+        "Website deletion does not require a request body.",
+      );
+    }
+
+    const backendResponse = await wpfRequest(
+      context.path,
+      {
+        method: "DELETE",
+        token: context.token,
+      },
+    );
+
+    const result =
+      websiteDraftDeleteResponseSchema.safeParse(
+        backendResponse,
+      );
+
+    if (!result.success) {
+      throw new AuthRouteError(
+        502,
+        "An invalid website deletion response was received.",
+      );
+    }
+
+    return NextResponse.json(result.data, {
+      status: 200,
+      headers: noStoreHeaders,
+    });
   } catch (error: unknown) {
     return authErrorResponse(error);
   }

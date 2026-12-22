@@ -19,6 +19,7 @@ import {
 import type {
   OnboardingDraft,
   OnboardingState,
+  OnboardingInitialization,
 } from "../types";
 
 function createInitialDraft(
@@ -56,19 +57,33 @@ function createInitialDraft(
 }
 
 export function createOnboardingStore(
-  initialOffer: string | null = null,
+  initial: OnboardingInitialization = null,
 ) {
-  const selectedOffer = canStartPreview(initialOffer)
-    ? initialOffer
+  const isEditing =
+    typeof initial === "object" &&
+    initial !== null &&
+    initial.mode === "edit";
+
+  const originalDraft = isEditing
+    ? structuredClone(initial.draft)
     : null;
 
-  return createStore<OnboardingState>()((set, get) => ({
-    step: "package",
+  const selectedOffer =
+    typeof initial === "string" &&
+    canStartPreview(initial)
+      ? initial
+      : null;
 
-    draft: createInitialDraft(selectedOffer),
+  return createStore<OnboardingState>()((set, get) => ({
+    step: isEditing ? "business" : "package",
+
+    draft: originalDraft
+      ? structuredClone(originalDraft)
+      : createInitialDraft(selectedOffer),
 
     selectOffer: (offerSlug) => {
       if (
+        isEditing ||
         get().step !== "package" ||
         !canStartPreview(offerSlug)
       ) {
@@ -87,6 +102,7 @@ export function createOnboardingStore(
       const { draft, step } = get();
 
       if (
+        isEditing ||
         step !== "package" ||
         !canStartPreview(draft.offerSlug)
       ) {
@@ -99,12 +115,14 @@ export function createOnboardingStore(
     saveBusiness: (business) => {
       if (get().step !== "business") return;
 
-      const result = businessSchema.safeParse(business);
+      const result =
+        businessSchema.safeParse(business);
 
       if (!result.success) return;
 
       set((state) => ({
         step: "services",
+
         draft: {
           ...state.draft,
           business: result.data,
@@ -115,12 +133,14 @@ export function createOnboardingStore(
     saveServices: (services) => {
       if (get().step !== "services") return;
 
-      const result = servicesSchema.safeParse(services);
+      const result =
+        servicesSchema.safeParse(services);
 
       if (!result.success) return;
 
       set((state) => ({
         step: "contact",
+
         draft: {
           ...state.draft,
           services: result.data,
@@ -131,12 +151,14 @@ export function createOnboardingStore(
     saveContact: (contact) => {
       if (get().step !== "contact") return;
 
-      const result = contactSchema.safeParse(contact);
+      const result =
+        contactSchema.safeParse(contact);
 
       if (!result.success) return;
 
       set((state) => ({
         step: "branding",
+
         draft: {
           ...state.draft,
           contact: result.data,
@@ -147,12 +169,14 @@ export function createOnboardingStore(
     saveBranding: (branding) => {
       if (get().step !== "branding") return;
 
-      const result = brandingSchema.safeParse(branding);
+      const result =
+        brandingSchema.safeParse(branding);
 
       if (!result.success) return;
 
       set((state) => ({
         step: "review",
+
         draft: {
           ...state.draft,
           branding: result.data,
@@ -161,14 +185,31 @@ export function createOnboardingStore(
     },
 
     goBack: () => {
-      set((state) => ({
-        step: getPreviousStep(state.step),
-      }));
+      const { step } = get();
+
+      if (isEditing && step === "business") {
+        return;
+      }
+
+      set({
+        step: getPreviousStep(step),
+      });
     },
 
     reset: () => {
+      if (originalDraft) {
+        set({
+          step: "business",
+
+          draft: structuredClone(originalDraft),
+        });
+
+        return;
+      }
+
       set({
         step: "package",
+
         draft: createInitialDraft(),
       });
     },
