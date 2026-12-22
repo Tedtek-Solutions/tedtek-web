@@ -10,11 +10,8 @@ export const saveWebsiteDraftSchema =
 
 export const websiteInputSchema = z.object({
   business: previewRequestSchema.shape.business,
-
   contact: previewRequestSchema.shape.contact,
-
   branding: previewRequestSchema.shape.branding,
-
   services: previewRequestSchema.shape.services,
 });
 
@@ -42,11 +39,16 @@ export const websiteDraftSchema = z.object({
 
 export const websiteDraftResponseSchema = z.object({
   success: z.literal(true),
-
   message: z.string(),
-
   data: websiteDraftSchema,
 });
+
+export const websiteDraftDeleteResponseSchema =
+  z.object({
+    success: z.literal(true),
+    message: z.string(),
+    data: z.null(),
+  });
 
 export const websiteDraftQuerySchema = z.object({
   page: z.coerce
@@ -66,28 +68,21 @@ export const websiteDraftQuerySchema = z.object({
 
 export const websiteDraftPaginationSchema = z.object({
   page: z.number().int().min(1),
-
   limit: z.number().int().min(1),
-
   total: z.number().int().nonnegative(),
-
   totalPages: z.number().int().nonnegative(),
 });
 
 export const websiteDraftListResponseSchema =
   z.object({
     success: z.literal(true),
-
     message: z.string(),
-
     data: z.array(websiteDraftSchema),
-
     meta: websiteDraftPaginationSchema,
   });
 
 export const websiteDraftErrorSchema = z.object({
   success: z.literal(false),
-
   message: z.string(),
 });
 
@@ -116,6 +111,10 @@ export type WebsiteDraftListResponse = z.infer<
 >;
 
 export type WebsiteDraftList = Pick<
-  WebsiteDraftListResponse,
-  "data" | "meta"
+WebsiteDraftListResponse,
+"data" | "meta"
+>;
+
+export type WebsiteDraftDeleteResponse = z.infer<
+  typeof websiteDraftDeleteResponseSchema
 >;

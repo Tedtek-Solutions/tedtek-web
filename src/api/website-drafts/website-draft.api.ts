@@ -2,6 +2,7 @@ import {
   saveWebsiteDraftSchema,
   websiteDraftResponseSchema,
   websiteDraftListResponseSchema,
+  websiteDraftDeleteResponseSchema,
   websiteDraftQuerySchema,
   websiteDraftErrorSchema,
   type SaveWebsiteDraftInput,
@@ -26,7 +27,7 @@ export class WebsiteDraftApiError extends Error {
 }
 
 interface WebsiteDraftRequestOptions {
-  method: "GET" | "POST" | "PUT";
+  method: "GET" | "POST" | "PUT" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
 }
@@ -205,4 +206,25 @@ export async function updateWebsiteDraft(
   );
 
   return parseWebsiteDraft(body, id);
+}
+
+export async function deleteWebsiteDraft(
+  id: string,
+): Promise<void> {
+  const body = await websiteDraftRequest(
+    getWebsiteDraftPath(id),
+    {
+      method: "DELETE",
+    },
+  );
+
+  const result =
+    websiteDraftDeleteResponseSchema.safeParse(body);
+
+  if (!result.success) {
+    throw new WebsiteDraftApiError(
+      502,
+      "An invalid website deletion response was received.",
+    );
+  }
 }

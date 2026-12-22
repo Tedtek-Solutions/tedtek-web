@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   Globe,
   Loader2,
+  Pencil,
   RefreshCw,
 } from "lucide-react";
 
@@ -22,6 +23,10 @@ import {
 import {
   useSavedWebsite,
 } from "../hooks/use-saved-website";
+
+import {
+  DeleteWebsiteDialog,
+} from "./delete-website-dialog";
 
 interface SavedWebsiteViewProps {
   id: string;
@@ -94,8 +99,8 @@ export function SavedWebsiteView({
           </h2>
 
           <p className="text-sm text-muted-foreground">
-            This website is unavailable or
-            does not belong to your account.
+            This website is unavailable or does
+            not belong to your account.
           </p>
 
           <Link
@@ -151,22 +156,33 @@ export function SavedWebsiteView({
               </p>
             </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              disabled={state.isGenerating}
-              onClick={refresh}
-            >
-              <RefreshCw
-                className={
-                  state.isGenerating
-                    ? "size-4 animate-spin"
-                    : "size-4"
-                }
-              />
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={state.isGenerating}
+                onClick={refresh}
+              >
+                <RefreshCw
+                  className={
+                    state.isGenerating
+                      ? "size-4 animate-spin"
+                      : "size-4"
+                  }
+                />
 
-              Refresh preview
-            </Button>
+                Refresh preview
+              </Button>
+
+              <Link
+                href={`/dashboard/websites/${encodeURIComponent(state.website.id)}/edit`}
+                className={buttonVariants()}
+              >
+                <Pencil className="size-4" />
+
+                Edit website
+              </Link>
+            </div>
           </div>
 
           <div className="rounded-xl border bg-background p-6">
@@ -259,6 +275,34 @@ export function SavedWebsiteView({
             It has not been published, and
             no payment has been collected.
           </div>
+
+          <section className="rounded-xl border border-destructive/30 bg-background p-6">
+            <h2 className="text-lg font-semibold text-destructive">
+              Danger zone
+            </h2>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-5 border-t pt-5">
+              <div className="max-w-lg space-y-2">
+                <h3 className="font-medium">
+                  Delete website draft
+                </h3>
+
+                <p className="text-sm text-muted-foreground">
+                  Permanently remove this website
+                  draft and all its saved information.
+                  This action cannot be undone.
+                </p>
+              </div>
+
+              <DeleteWebsiteDialog
+                key={state.website.id}
+                websiteId={state.website.id}
+                businessName={
+                  state.website.websiteInput.business.name
+                }
+              />
+            </div>
+          </section>
         </>
       )}
     </div>
