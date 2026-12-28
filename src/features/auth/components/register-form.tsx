@@ -11,6 +11,11 @@ import {
   type Customer,
 } from "@/api/auth/auth.contract";
 
+import {
+  captureAnalyticsEvent,
+  type RegistrationSource,
+} from "@/lib/analytics/client";
+
 import { Button } from "@/components/ui/button";
 
 import { useAuth } from "../hooks/use-auth";
@@ -18,10 +23,12 @@ import { AuthField } from "./auth-field";
 
 interface RegisterFormProps {
   onAuthenticated?: (customer: Customer) => void;
+  analyticsSource?: RegistrationSource;
 }
 
 export function RegisterForm({
   onAuthenticated,
+  analyticsSource = "standalone",
 }: RegisterFormProps) {
   const {
     register: registerCustomer,
@@ -67,6 +74,11 @@ export function RegisterForm({
       return;
     }
 
+    captureAnalyticsEvent({
+      name: "customer_registered",
+      source: analyticsSource,
+    });
+    
     onAuthenticated?.(customer);
   }
 

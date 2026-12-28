@@ -16,6 +16,8 @@ import {
   useAuth,
 } from "@/features/auth/hooks/use-auth";
 
+import { captureAnalyticsEvent } from "@/lib/analytics/client";
+
 type AuthMode = "login" | "register";
 
 export function useSaveWebsite(
@@ -64,6 +66,9 @@ export function useSaveWebsite(
       );
 
       setSavedWebsite(website);
+      captureAnalyticsEvent({
+        name: "website_draft_saved",
+      });
     } catch (error: unknown) {
       if (
         error instanceof WebsiteDraftApiError &&

@@ -136,10 +136,12 @@ export function SaveWebsitePanel({
           {authMode === "register" ? (
             <RegisterForm
               onAuthenticated={onAuthenticated}
+              analyticsSource="get-online"
             />
           ) : (
             <LoginForm
               onAuthenticated={onAuthenticated}
+              //analyticsSource="get-online"
             />
           )}
 
