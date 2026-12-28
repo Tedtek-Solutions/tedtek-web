@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { captureAnalyticsEvent } from "@/lib/analytics/client";
+
 import {
   previewRequestSchema,
   type PreviewData,
@@ -71,15 +73,10 @@ export function useWebsitePreview(
 
     const result = previewRequestSchema.safeParse({
       template: selectedTemplate,
-
       offerSlug: input.offerSlug,
-
       business: input.business,
-
       contact: input.contact,
-
       branding: input.branding,
-
       services: input.services.services,
     });
 
@@ -99,6 +96,12 @@ export function useWebsitePreview(
     setError(null);
     setGeneratedWebsite(null);
 
+    const startedAt = performance.now();
+
+    captureAnalyticsEvent({
+      name: "website_preview_requested",
+    });
+
     try {
       const data = await generateWebsitePreview(
         result.data,
@@ -108,12 +111,25 @@ export function useWebsitePreview(
       if (!controller.signal.aborted) {
         setGeneratedWebsite({
           preview: data,
-
           request: result.data,
+        });
+
+        captureAnalyticsEvent({
+          name: "website_preview_generated",
+          durationMs: Math.round(
+            performance.now() - startedAt,
+          ),
         });
       }
     } catch (error: unknown) {
       if (controller.signal.aborted) return;
+
+      captureAnalyticsEvent({
+        name: "website_preview_failed",
+        durationMs: Math.round(
+          performance.now() - startedAt,
+        ),
+      });
 
       setError(
         error instanceof Error
