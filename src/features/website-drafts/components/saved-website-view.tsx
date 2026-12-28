@@ -25,8 +25,8 @@ import {
 } from "../hooks/use-saved-website";
 
 import {
-  DeleteWebsiteDialog,
-} from "./delete-website-dialog";
+  WebsitePublicationPanel,
+} from "./website-publication-panel";
 
 interface SavedWebsiteViewProps {
   id: string;
@@ -141,15 +141,9 @@ export function SavedWebsiteView({
         <>
           <div className="flex flex-wrap items-start justify-between gap-5">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-3xl font-bold tracking-tight">
-                  {state.website.websiteInput.business.name}
-                </h1>
-
-                <span className="rounded-full border bg-background px-3 py-1 text-xs font-medium">
-                  Draft
-                </span>
-              </div>
+              <h1 className="text-3xl font-bold tracking-tight">
+                {state.website.websiteInput.business.name}
+              </h1>
 
               <p className="text-sm text-muted-foreground">
                 Get Online · Business Modern
@@ -223,6 +217,14 @@ export function SavedWebsiteView({
             </dl>
           </div>
 
+          <WebsitePublicationPanel
+            key={state.website.id}
+            websiteId={state.website.id}
+            businessName={
+              state.website.websiteInput.business.name
+            }
+          />
+
           <section className="space-y-4">
             <h2 className="text-xl font-semibold">
               Website preview
@@ -268,40 +270,6 @@ export function SavedWebsiteView({
                 }
               />
             )}
-          </section>
-
-          <div className="rounded-xl border bg-background p-5 text-sm text-muted-foreground">
-            Your website is saved as a draft.
-            It has not been published, and
-            no payment has been collected.
-          </div>
-
-          <section className="rounded-xl border border-destructive/30 bg-background p-6">
-            <h2 className="text-lg font-semibold text-destructive">
-              Danger zone
-            </h2>
-
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-5 border-t pt-5">
-              <div className="max-w-lg space-y-2">
-                <h3 className="font-medium">
-                  Delete website draft
-                </h3>
-
-                <p className="text-sm text-muted-foreground">
-                  Permanently remove this website
-                  draft and all its saved information.
-                  This action cannot be undone.
-                </p>
-              </div>
-
-              <DeleteWebsiteDialog
-                key={state.website.id}
-                websiteId={state.website.id}
-                businessName={
-                  state.website.websiteInput.business.name
-                }
-              />
-            </div>
           </section>
         </>
       )}
