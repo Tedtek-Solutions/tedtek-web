@@ -118,7 +118,7 @@ export function WebsiteEditor({
         </div>
 
         <span className="rounded-full border px-3 py-1 text-xs font-medium">
-          Draft
+          Editing draft
         </span>
       </div>
 
@@ -411,9 +411,8 @@ export function WebsiteEditor({
       </div>
 
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Changes are not saved until you select
-        Save changes. Your website will remain
-        unpublished.
+        Saving changes updates your draft only.
+        Your live website will not change until you publish again.
       </p>
     </div>
   );

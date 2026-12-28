@@ -71,7 +71,7 @@ export function WebsiteDraftCard({
           </div>
 
           <span className="shrink-0 rounded-full bg-muted px-3 py-1 text-xs font-medium">
-            Draft
+            Saved website
           </span>
         </div>
 
