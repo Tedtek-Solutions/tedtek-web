@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
+
+import { captureAnalyticsEvent } from "@/lib/analytics/client";
 
 import type { CalculatorResult as Result } from "../types";
 
@@ -31,9 +35,16 @@ export function CalculatorResult({
 
           <Link
             href="/pricing"
+            onClick={() =>
+              captureAnalyticsEvent({
+                name: "website_cost_calculator_cta_clicked",
+                recommendation: "custom",
+              })
+            }
             className="mt-8 inline-flex items-center gap-2 font-semibold text-blue-300 hover:underline"
           >
             Compare standard packages
+
             <ArrowRight
               className="size-4"
               aria-hidden="true"
@@ -86,9 +97,16 @@ export function CalculatorResult({
 
             <Link
               href={`/pricing#${result.offer.slug}`}
+              onClick={() =>
+                captureAnalyticsEvent({
+                  name: "website_cost_calculator_cta_clicked",
+                  recommendation: result.offer.slug,
+                })
+              }
               className="mt-8 flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-4 font-semibold text-primary-foreground hover:bg-primary/90"
             >
               View recommended package
+
               <ArrowRight
                 className="size-4"
                 aria-hidden="true"
