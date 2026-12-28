@@ -22,6 +22,14 @@ const CAMPAIGNS = [
     content: "local-test",
     developmentOnly: true,
   },
+  {
+    id: "google-business-profile",
+    source: "google",
+    medium: "organic",
+    campaign: "gbp",
+    content: "",
+    developmentOnly: false,
+  },
 ] as const;
 
 interface StoredAttribution {
@@ -36,6 +44,26 @@ function availableCampaigns() {
     (campaign) =>
       !campaign.developmentOnly ||
       process.env.NODE_ENV === "development",
+  );
+}
+
+function findApprovedCampaign(search: string) {
+  const params = new URLSearchParams(search);
+
+  const matches = (key: string, expected: string) => {
+    const values = params.getAll(key);
+
+    return expected === ""
+      ? values.length === 0
+      : values.length === 1 && values[0] === expected;
+  };
+
+  return availableCampaigns().find(
+    (item) =>
+      matches("utm_source", item.source) &&
+      matches("utm_medium", item.medium) &&
+      matches("utm_campaign", item.campaign) &&
+      matches("utm_content", item.content),
   );
 }
 
@@ -110,21 +138,7 @@ export function rememberCampaignAttribution(
     return;
   }
 
-  const params = new URLSearchParams(search);
-
-  const matches = (key: string, expected: string) => {
-    const values = params.getAll(key);
-
-    return values.length === 1 && values[0] === expected;
-  };
-
-  const campaign = availableCampaigns().find(
-    (item) =>
-      matches("utm_source", item.source) &&
-      matches("utm_medium", item.medium) &&
-      matches("utm_campaign", item.campaign) &&
-      matches("utm_content", item.content),
-  );
+  const campaign = findApprovedCampaign(search);
 
   if (!campaign) return;
 
@@ -143,6 +157,26 @@ export function rememberCampaignAttribution(
   } catch {
     fallbackAttribution = attribution;
   }
+}
+
+export function getApprovedCampaignQuery(
+  search: string,
+): string {
+  const campaign = findApprovedCampaign(search);
+
+  if (!campaign) return "";
+
+  const params = new URLSearchParams({
+    utm_source: campaign.source,
+    utm_medium: campaign.medium,
+    utm_campaign: campaign.campaign,
+  });
+
+  if (campaign.content) {
+    params.set("utm_content", campaign.content);
+  }
+
+  return `?${params.toString()}`;
 }
 
 export function getCampaignProperties() {
