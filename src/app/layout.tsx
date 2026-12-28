@@ -5,6 +5,7 @@ import "./globals.css";
 
 import { siteConfig } from "@/config/site";
 import { AnalyticsConsent } from "@/components/analytics/analytics-consent";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -48,6 +49,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <AnalyticsConsent />
         </Suspense>
       </body>
+      {process.env.NODE_ENV === "production" &&
+        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID && (
+          <GoogleAnalytics
+            gaId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+          />
+        )}
     </html>
   );
 }
