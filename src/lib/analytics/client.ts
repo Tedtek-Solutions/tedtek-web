@@ -7,6 +7,11 @@ import {
   clearCampaignAttribution,
 } from "./attribution";
 
+import {
+  captureGoogleEvent,
+  disableGoogleAnalytics,
+} from "./google";
+
 const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
 const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
 
@@ -358,7 +363,9 @@ export function enableAnalytics(): boolean {
 
 export function disableAnalytics(): void {
   enabled = false;
-  
+
+  disableGoogleAnalytics();
+
   clearCampaignAttribution();
 
   if (!initialized) return;
@@ -375,6 +382,8 @@ export function isAnalyticsEnabled(): boolean {
 }
 
 export function capturePageView(pathname: string): void {
+  disableGoogleAnalytics();
+  captureGoogleEvent("page_view", pathname);
   if (
     !isAnalyticsEnabled() ||
     !TRACKED_PAGES.has(pathname)
@@ -394,6 +403,23 @@ export function capturePageView(pathname: string): void {
 export function captureAnalyticsEvent(
   event: AnalyticsEvent,
 ): void {
+  if (typeof window !== "undefined") {
+    const pathname = window.location.pathname;
+
+    switch (event.name) {
+      case "customer_registered":
+        captureGoogleEvent("sign_up", pathname);
+        break;
+
+      case "onboarding_started":
+      case "website_preview_generated":
+      case "website_cost_calculator_used":
+      case "website_cost_calculator_cta_clicked":
+        captureGoogleEvent(event.name, pathname);
+        break;
+    }
+  }
+  
   if (!isAnalyticsEnabled()) return;
 
   try {
