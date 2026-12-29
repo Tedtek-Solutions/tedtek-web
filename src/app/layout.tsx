@@ -28,6 +28,16 @@ export const metadata: Metadata = {
 
   applicationName: siteConfig.name,
 
+  icons: {
+    icon: [
+      {
+        url: "/brand/icon.svg",
+        type: "image/svg+xml",
+        sizes: "any",
+      },
+    ],
+  },
+
   openGraph: {
     type: "website",
     siteName: siteConfig.name,

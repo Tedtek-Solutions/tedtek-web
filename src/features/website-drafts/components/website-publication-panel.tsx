@@ -17,9 +17,14 @@ import type {
 
 import { DeleteWebsiteDialog } from "./delete-website-dialog";
 
+import {
+  EmailVerificationBanner,
+} from "@/features/auth/components/email-verification-banner";
+
 interface WebsitePublicationPanelProps {
   websiteId: string;
   businessName: string;
+  verificationEmail: string | null;
 }
 
 type PublicationState =
@@ -58,6 +63,7 @@ function getErrorMessage(error: unknown): string {
 export function WebsitePublicationPanel({
   websiteId,
   businessName,
+  verificationEmail,
 }: WebsitePublicationPanelProps) {
   const [state, setState] =
     useState<PublicationState>({
@@ -120,6 +126,7 @@ export function WebsitePublicationPanel({
 
   async function handlePublish() {
     if (
+      verificationEmail !== null ||
       state.status !== "ready" ||
       mutationLock.current
     ) {
@@ -274,6 +281,12 @@ export function WebsitePublicationPanel({
           </span>
         </div>
 
+        {verificationEmail !== null && (
+          <EmailVerificationBanner
+            email={verificationEmail}
+          />
+        )}
+
         <form
           className="space-y-4"
           onSubmit={(event) => {
@@ -329,7 +342,11 @@ export function WebsitePublicationPanel({
           <div className="flex flex-wrap items-center gap-3">
             <Button
               type="submit"
-              disabled={busy !== null || !validSlug}
+              disabled={
+                busy !== null ||
+                !validSlug ||
+                verificationEmail !== null
+              }
             >
               {busy === "publish" && (
                 <Loader2 className="size-4 animate-spin" />

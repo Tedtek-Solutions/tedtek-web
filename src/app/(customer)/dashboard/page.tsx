@@ -16,6 +16,10 @@ import {
 } from "@/features/dashboard/components/customer-dashboard";
 
 import {
+  EmailVerificationBanner,
+} from "@/features/auth/components/email-verification-banner";
+
+import {
   getServerCustomer,
 } from "@/lib/server/current-customer";
 
@@ -83,9 +87,18 @@ async function DashboardContent() {
   }
 
   return (
-    <CustomerDashboard
-      customer={customer}
-    />
+    <>
+      {!customer.emailVerifiedAt && (
+        <EmailVerificationBanner
+          key={customer.id}
+          email={customer.email}
+        />
+      )}
+
+      <CustomerDashboard
+        customer={customer}
+      />
+    </>
   );
 }
 

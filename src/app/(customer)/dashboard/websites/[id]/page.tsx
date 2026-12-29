@@ -84,6 +84,12 @@ async function WebsiteContent({
     <SavedWebsiteView
       key={`${customer.id}:${id}`}
       id={id}
+      verificationEmail={
+        process.env.REQUIRE_VERIFIED_EMAIL_TO_PUBLISH ===
+          "true" && !customer.emailVerifiedAt
+          ? customer.email
+          : null
+      }
     />
   );
 }
