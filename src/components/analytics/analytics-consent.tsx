@@ -30,9 +30,20 @@ import {
   rememberCampaignAttribution,
 } from "@/lib/analytics/attribution";
 
+const SENSITIVE_AUTH_PAGES = new Set([
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
+]);
+
+
+
 export function AnalyticsConsent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const isSensitivePage =
+    SENSITIVE_AUTH_PAGES.has(pathname);
 
   const consent = useSyncExternalStore(
     subscribeToConsent,
@@ -44,6 +55,11 @@ export function AnalyticsConsent() {
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
+    if (isSensitivePage) {
+      lastPath.current = null;
+      return;
+    }
+
     if (consent === "loading") return;
 
     if (consent !== "accepted") {
@@ -67,7 +83,7 @@ export function AnalyticsConsent() {
     lastPath.current = pathname;
 
     capturePageView(pathname);
-  }, [consent, pathname, searchParams]);
+  }, [consent, pathname, searchParams, isSensitivePage]);
 
   function choose(value: "accepted" | "declined") {
     setAnalyticsConsent(value);
@@ -80,6 +96,7 @@ export function AnalyticsConsent() {
   }
 
   if (
+    isSensitivePage ||
     consent === "loading" ||
     !isAnalyticsConfigured()
   ) {
