@@ -1,0 +1,23 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='133 141 1783 474' role='img'><title>Tedtek Solutions</title>
+<defs>
+<linearGradient id="top" x1="0" y1="1" x2="1" y2=".3"><stop stop-color="#393cfa"/><stop offset=".45" stop-color="#3052fb"/><stop offset="1" stop-color="#165fff"/></linearGradient>
+<linearGradient id="leg" x1=".8" y1="0" x2=".2" y2=".85"><stop stop-color="#0b125e"/><stop offset=".48" stop-color="#1522ac"/><stop offset="1" stop-color="#202ef5"/></linearGradient>
+</defs>
+<path fill="url(#leg)" d="M473 290v174q0 29-24 44L298 601q-26 13-26-14V409q0-26 22-39l108-62q23-14 43-14Z"/>
+<path fill="url(#top)" d="M258 151H611c20 0 30 12 21 28l-45 76q-26 40-60 40H165c-20 0-28-12-18-29l43-72q29-43 68-43Z"/>
+<g fill="#051129" fill-rule="evenodd">
+<path d="M689 207H912V261H832V456H769V261H689Z"/>
+<path id="e" d="M1090 378H944C950 413 998 425 1026 399H1086C1074 440 1033 460 989 460C926 460 882 420 882 359C882 302 927 258 987 258C1052 258 1098 308 1090 378ZM944 340H1032C1021 293 956 294 944 340Z"/>
+<path d="M1251 196H1312V456H1253V436Q1234 460 1194 460C1138 460 1099 419 1099 359S1140 258 1194 258Q1230 258 1251 281ZM1159 359C1159 426 1253 426 1253 359C1253 293 1159 293 1159 359Z"/>
+<path d="M1351 214H1410V263H1465V312H1410V380Q1410 423 1468 402L1473 450C1410 475 1351 451 1351 387V312H1324V263H1351Z"/>
+<use href="#e" x="589" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#e"/>
+<path d="M1696 196H1756V337L1827 263H1901L1818 350L1906 456H1833L1773 384L1756 398V456H1696Z"/>
+</g>
+<g fill="#56647b" fill-rule="evenodd">
+<path id="s" d="M809 520H799C798 509 774 508 774 519C774 531 810 523 810 546C810 570 763 570 762 544H773C774 558 800 558 800 547C800 534 764 542 764 520C764 496 808 496 809 520Z"/>
+<path id="o" d="M879 533a32 31 0 1 0 64 0a32 31 0 1 0-64 0M890 533a21 21.5 0 1 0 42 0a21 21.5 0 1 0-42 0"/>
+<path d="M1014 503h11v51h31v9h-42ZM1122 503h11v36c0 21 29 21 29 0v-36h11v37c0 32-51 32-51 0ZM1240 503h50v10h-20v50h-10v-50h-20ZM1358 503h11v60h-11ZM1575 563v-60h10l34 42v-42h11v60h-10l-34-42v42Z"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#o" x="561"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#s" x="939"/>
+</g>
+</svg>

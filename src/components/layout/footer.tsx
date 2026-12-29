@@ -11,7 +11,7 @@ export function Footer() {
       <Container className="py-16">
         <div className="grid gap-12 md:grid-cols-3">
           <div className="md:col-span-2">
-            <Logo className="text-white" />
+            <Logo variant="dark" size="lg" />
 
             <p className="mt-5 max-w-md text-sm leading-relaxed text-slate-400">
               {siteConfig.description}

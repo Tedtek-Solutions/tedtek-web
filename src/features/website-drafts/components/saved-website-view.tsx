@@ -30,10 +30,12 @@ import {
 
 interface SavedWebsiteViewProps {
   id: string;
+  verificationEmail: string | null;
 }
 
 export function SavedWebsiteView({
   id,
+  verificationEmail,
 }: SavedWebsiteViewProps) {
   const {
     state,
@@ -220,6 +222,7 @@ export function SavedWebsiteView({
           <WebsitePublicationPanel
             key={state.website.id}
             websiteId={state.website.id}
+            verificationEmail={verificationEmail}
             businessName={
               state.website.websiteInput.business.name
             }
