@@ -260,8 +260,8 @@ export function WebsitePublicationPanel({
               </h2>
 
               <p className="mt-1 text-sm text-muted-foreground">
-                Publish your website on a free Tedtek
-                subdomain.
+                Manage your website address and control
+                when your website is publicly accessible.
               </p>
             </div>
           </div>

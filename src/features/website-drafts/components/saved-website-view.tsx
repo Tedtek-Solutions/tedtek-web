@@ -28,6 +28,10 @@ import {
   WebsitePublicationPanel,
 } from "./website-publication-panel";
 
+import {
+  WebsitePlanPanel,
+} from "@/features/entitlements/components/website-plan-panel";
+
 interface SavedWebsiteViewProps {
   id: string;
   verificationEmail: string | null;
@@ -148,7 +152,7 @@ export function SavedWebsiteView({
               </h1>
 
               <p className="text-sm text-muted-foreground">
-                Get Online · Business Modern
+                Business Modern Template
               </p>
             </div>
 
@@ -219,8 +223,13 @@ export function SavedWebsiteView({
             </dl>
           </div>
 
+          <WebsitePlanPanel
+            key={`plan-${state.website.id}`}
+            websiteId={state.website.id}
+          />
+
           <WebsitePublicationPanel
-            key={state.website.id}
+            key={`publication-${state.website.id}`}
             websiteId={state.website.id}
             verificationEmail={verificationEmail}
             businessName={
