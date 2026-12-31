@@ -40,7 +40,9 @@ export async function handleRequestEmailVerification(
       );
     }
 
-    if (request.body !== null) {
+    const body = await request.text();
+
+    if (body.length > 0) {
       throw new AuthRouteError(
         400,
         "This request does not require a body.",

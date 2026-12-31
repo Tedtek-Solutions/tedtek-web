@@ -30,6 +30,14 @@ const CAMPAIGNS = [
     content: "",
     developmentOnly: false,
   },
+  {
+    id: "free-website-footer",
+    source: "customer-website",
+    medium: "referral",
+    campaign: "free-website",
+    content: "footer-badge",
+    developmentOnly: false,
+  },
 ] as const;
 
 interface StoredAttribution {
