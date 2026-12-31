@@ -339,4 +339,223 @@ describe("Tedtek analytics", () => {
       storage.has(ATTRIBUTION_KEY),
     ).toBe(false);
   });
+
+  describe("Free website referral attribution", () => {
+    const referralQuery =
+      "?utm_source=customer-website" +
+      "&utm_medium=referral" +
+      "&utm_campaign=free-website" +
+      "&utm_content=footer-badge";
+
+    it("recognizes approved website referrals", async () => {
+      const { attribution } =
+        await loadAnalytics();
+
+      expect(
+        attribution.getApprovedCampaignQuery(
+          referralQuery,
+        ),
+      ).toBe(referralQuery);
+    });
+
+    it("stores referrals after analytics consent", async () => {
+      const { consent, attribution } =
+        await loadAnalytics();
+
+      consent.setAnalyticsConsent("accepted");
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      expect(
+        attribution.getCampaignProperties(),
+      ).toEqual({
+        campaign_id: "free-website-footer",
+        campaign_source: "customer-website",
+        campaign_medium: "referral",
+        campaign_name: "free-website",
+        campaign_content: "footer-badge",
+      });
+    });
+
+    it("does not store referrals before consent", async () => {
+      const { attribution } =
+        await loadAnalytics();
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      expect(
+        storage.has(ATTRIBUTION_KEY),
+      ).toBe(false);
+
+      expect(
+        attribution.getCampaignProperties(),
+      ).toEqual({});
+    });
+
+    it("does not store referrals after declining analytics", async () => {
+      const { consent, attribution } =
+        await loadAnalytics();
+
+      consent.setAnalyticsConsent("declined");
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      expect(
+        storage.has(ATTRIBUTION_KEY),
+      ).toBe(false);
+    });
+
+    it("attaches website referrals to draft conversion events", async () => {
+      const {
+        client,
+        consent,
+        attribution,
+      } = await loadAnalytics();
+
+      consent.setAnalyticsConsent("accepted");
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      client.enableAnalytics();
+
+      const beforeSend = getBeforeSend();
+
+      const result = beforeSend({
+        event: "website_draft_saved",
+
+        properties: {
+          offer_slug: "get-online",
+        },
+      });
+
+      expect(result?.properties).toMatchObject({
+        campaign_id: "free-website-footer",
+        campaign_source: "customer-website",
+        campaign_medium: "referral",
+        campaign_content: "footer-badge",
+      });
+    });
+
+    it("preserves existing influencer attribution", async () => {
+      const { consent, attribution } =
+        await loadAnalytics();
+
+      consent.setAnalyticsConsent("accepted");
+
+      attribution.rememberCampaignAttribution(
+        CAMPAIGN_QUERY,
+      );
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      expect(
+        attribution.getCampaignProperties(),
+      ).toMatchObject({
+        campaign_id:
+          "get-online-instagram-creator-01",
+      });
+    });
+
+    it("preserves first-touch website referral attribution", async () => {
+      const { consent, attribution } =
+        await loadAnalytics();
+
+      consent.setAnalyticsConsent("accepted");
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      attribution.rememberCampaignAttribution(
+        CAMPAIGN_QUERY,
+      );
+
+      expect(
+        attribution.getCampaignProperties(),
+      ).toMatchObject({
+        campaign_id: "free-website-footer",
+      });
+    });
+
+    it("rejects unapproved referral content", async () => {
+      const { consent, attribution } =
+        await loadAnalytics();
+
+      consent.setAnalyticsConsent("accepted");
+
+      attribution.rememberCampaignAttribution(
+        referralQuery.replace(
+          "footer-badge",
+          "unknown-customer",
+        ),
+      );
+
+      expect(
+        attribution.getCampaignProperties(),
+      ).toEqual({});
+    });
+
+    it("rejects duplicate referral parameters", async () => {
+      const { attribution } =
+        await loadAnalytics();
+
+      expect(
+        attribution.getApprovedCampaignQuery(
+          referralQuery +
+            "&utm_source=customer-website",
+        ),
+      ).toBe("");
+    });
+
+    it("removes unrelated query parameters", async () => {
+      const { attribution } =
+        await loadAnalytics();
+
+      expect(
+        attribution.getApprovedCampaignQuery(
+          referralQuery +
+            "&email=customer@example.com" +
+            "&customerId=customer-1",
+        ),
+      ).toBe(referralQuery);
+    });
+
+    it("clears website attribution when consent is withdrawn", async () => {
+      const {
+        client,
+        consent,
+        attribution,
+      } = await loadAnalytics();
+
+      consent.setAnalyticsConsent("accepted");
+
+      attribution.rememberCampaignAttribution(
+        referralQuery,
+      );
+
+      client.enableAnalytics();
+
+      consent.setAnalyticsConsent("declined");
+
+      client.disableAnalytics();
+
+      expect(
+        storage.has(ATTRIBUTION_KEY),
+      ).toBe(false);
+
+      expect(
+        attribution.getCampaignProperties(),
+      ).toEqual({});
+    });
+  });
 });
